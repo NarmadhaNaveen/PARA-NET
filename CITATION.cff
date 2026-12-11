@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "PARA-Net: parenchyma-relative attenuation for PDAC segmentation and detection"
+type: software
+version: 1.0.0
+license: MIT
+authors:
+  - family-names: "[Surname]"
+    given-names: "[Given name]"
+repository-code: "[repository URL]"
+preferred-citation:
+  type: article
+  title: "[Article title]"
+  authors:
+    - family-names: "[Surname]"
+      given-names: "[Given name]"
+  journal: "[Journal]"
+  year: 2026

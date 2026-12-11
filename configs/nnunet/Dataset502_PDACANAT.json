@@ -1,0 +1,9 @@
+{
+  "channel_names": {"0": "CT"},
+  "labels": {"background": 0, "pancreas": 1, "tumor": 2, "duct": 3, "cbd": 4, "vein": 5, "artery": 6},
+  "numTraining": null,
+  "file_ending": ".nii.gz",
+  "name": "Dataset502_PDACANAT",
+  "description": "Dataset501 images and labels plus automatic PANORAMA anatomy (duct, CBD, veins, arteries)",
+  "_written_by": "pipeline/27_stageD1_anatomy_dataset.py (numTraining = training + validation cases at export)"
+}

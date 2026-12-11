@@ -1,0 +1,9 @@
+{
+  "channel_names": {"0": "CT", "1": "noNorm"},
+  "labels": {"background": 0, "pancreas": 1, "tumor": 2, "duct": 3, "cbd": 4, "vein": 5, "artery": 6},
+  "numTraining": null,
+  "file_ending": ".nii.gz",
+  "name": "Dataset503_PDACRA",
+  "description": "Dataset502 + parenchyma-relative attenuation channel (ra-v1)",
+  "_written_by": "pipeline/28_stageD2_paranet.py; channel 1 (RA) is not renormalised; plans copied from the Dataset502 nnUNetResEncUNetMPlans"
+}

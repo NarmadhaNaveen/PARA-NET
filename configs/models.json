@@ -1,0 +1,66 @@
+{
+  "proposed": "mxra",
+  "matched_ablation": "mxnext",
+  "models": {
+    "mxra": {
+      "name": "PARA-Net (proposed)",
+      "network": "MedNeXt-B, kernel 3 (MONAI), in the nnU-Net v2 pipeline",
+      "inputs": ["CT", "RA"], "classes": 7, "merged_to_3_classes": true,
+      "dataset": "Dataset503_PDACRA", "plans": "nnUNetResEncUNetMPlans", "trainer": "nnUNetTrainerMedNeXt",
+      "optimiser": "AdamW, lr 1e-3, poly decay", "epochs": 225, "init": "from scratch",
+      "seeds": [1, 2, 3], "run_keys": ["mxra", "mxra_s2", "mxra_s3"],
+      "checkpoint": "nnunet/results/Dataset503_PDACRA/<trainer>__nnUNetResEncUNetMPlans__3d_fullres/fold_0/checkpoint_final.pth",
+      "ra_reference_at_inference": "nnref"
+    },
+    "mxnext": {
+      "name": "MedNeXt + anatomy (ablation)",
+      "network": "MedNeXt-B, kernel 3 (MONAI), in the nnU-Net v2 pipeline",
+      "inputs": ["CT"], "classes": 7, "merged_to_3_classes": true,
+      "dataset": "Dataset502_PDACANAT", "plans": "nnUNetResEncUNetMPlans", "trainer": "nnUNetTrainerMedNeXt",
+      "optimiser": "AdamW, lr 1e-3, poly decay", "epochs": 225, "init": "from scratch",
+      "seeds": [1, 2, 3], "run_keys": ["mxnext", "mxnext_s2", "mxnext_s3"],
+      "checkpoint": "nnunet/results/Dataset502_PDACANAT/<trainer>__nnUNetResEncUNetMPlans__3d_fullres/fold_0/checkpoint_final.pth"
+    },
+    "nnunet": {
+      "name": "nnU-Net v2",
+      "network": "PlainConvUNet (nnU-Net default plans)",
+      "inputs": ["CT"], "classes": 3, "merged_to_3_classes": false,
+      "dataset": "Dataset501_PDACROI", "plans": "nnUNetPlans", "trainer": "nnUNetTrainerV4_225ep",
+      "optimiser": "SGD, lr 0.01, poly decay", "epochs": 225, "init": "from scratch",
+      "seeds": [1, 2, 3], "run_keys": ["nnunet", "nnunet_s2", "nnunet_s3"],
+      "checkpoint": "nnunet/results/Dataset501_PDACROI/<trainer>__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth"
+    },
+    "nnref": {
+      "name": "nnU-Net v2 reference run (RA reference, not a comparator)",
+      "network": "PlainConvUNet (nnU-Net default plans)",
+      "inputs": ["CT"], "classes": 3,
+      "dataset": "Dataset501_PDACROI", "plans": "nnUNetPlans", "trainer": "nnUNetTrainerV4",
+      "epochs": 100, "seeds": [1],
+      "checkpoint": "nnunet/results/Dataset501_PDACROI/nnUNetTrainerV4__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth"
+    },
+    "unet": {
+      "name": "U-Net", "engine": "shared U-Net-family engine (pipeline/15–22, 25)",
+      "inputs": ["CT"], "classes": 3, "patch": [48, 96, 96], "epochs": 120, "iterations_per_epoch": 250, "optimiser_lr": 2e-4,
+      "seeds": [1, 2, 3], "run_keys": ["unet_s1", "unet_s2", "unet_s3"],
+      "checkpoint": "ckpt/v4_signnet_20261027/baseline_s<seed>/best.pt"
+    },
+    "attunet": {
+      "name": "Attention U-Net", "implementation": "monai.networks.nets.AttentionUnet, channels (16, 32, 64, 128, 256)",
+      "inputs": ["CT"], "classes": 3, "recipe": "identical to U-Net", "seeds": [1, 2, 3],
+      "checkpoint": "ckpt/v4_signnet_20261027/attunet_s<seed>/best.pt"
+    },
+    "segresnet": {
+      "name": "SegResNet", "implementation": "monai.networks.nets.SegResNet, init_filters 16, blocks_down (1, 2, 2, 4), blocks_up (1, 1, 1)",
+      "inputs": ["CT"], "classes": 3, "recipe": "identical to U-Net", "seeds": [1, 2, 3],
+      "checkpoint": "ckpt/v4_signnet_20261027/segresnet_s<seed>/best.pt"
+    },
+    "unetpp": {
+      "name": "UNet++", "implementation": "monai.networks.nets.BasicUNetPlusPlus, no deep supervision",
+      "inputs": ["CT"], "classes": 3, "recipe": "identical to U-Net", "seeds": [1, 2, 3],
+      "checkpoint": "ckpt/v4_signnet_20261027/unetpp_s<seed>/best.pt"
+    }
+  },
+  "checkpoint_rule": "nnU-Net-type models: checkpoint_final.pth; U-Net-family models: best.pt (development validation subset)",
+  "inference": {"nnunet_tta": false, "u_net_family_overlap": 0.5, "u_net_family_tta": false},
+  "holm_groups": {"component": ["mxnext"], "nnunet": ["nnunet"], "baseline": ["unet", "attunet", "segresnet", "unetpp"]}
+}

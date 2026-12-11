@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paranet"
+version = "1.0.0"
+description = "PARA-Net: parenchyma-relative attenuation for PDAC segmentation and detection on CT"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["numpy", "scipy>=1.9"]
+
+[project.optional-dependencies]
+pipeline = ["torch>=2.1", "nnunetv2>=2.4", "TotalSegmentator>=2.0", "monai>=1.4", "pandas", "scikit-learn", "scikit-image",
+            "SimpleITK", "nibabel", "pydicom", "matplotlib", "seaborn", "plotly", "tqdm", "requests", "psutil", "remotezip",
+            "pyyaml", "pillow", "ipython"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["paranet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

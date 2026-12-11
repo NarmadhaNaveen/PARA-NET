@@ -1,0 +1,88 @@
+# PARA-Net configuration.
+# These are the values of the main analysis. scripts/run_pipeline.py passes them to the pipeline:
+#   paths + preprocessing → the dataclass C in pipeline/02_config.py
+#   paranet               → the dict CFG in pipeline/23_setup.py
+# A key left out here keeps the value written in the stage script. The notebook ignores this file.
+
+paths:
+  drive_root: null            # null = $PARANET_DRIVE_ROOT, else /content/drive/MyDrive (Colab)
+  local_root: null            # null = $PARANET_LOCAL_ROOT, else /content/work (fast local cache)
+  project: HUDecoupled_PDAC   # folder under drive_root that holds data, checkpoints and results (name kept as trained)
+
+preprocessing:
+  seed: 42
+  panorama_max_pos: 500       # PANORAMA PDAC-positive cases selected
+  panorama_max_neg: 300       # PANORAMA PDAC-negative cases selected
+  pano_pdac_label: 1
+  pano_pancreas_labels: [4, 5]   # parenchyma + main duct
+  spacing: [1.5, 0.8, 0.8]    # mm (z, y, x)
+  roi_margin_mm: 20.0         # margin around the pancreas for the ROI crop
+  hu_clip: [-1024, 2000]
+  hu_window: [-160, 240]      # display window and intensity window of the U-Net-family models
+  iso_T: 10.0                 # |ΔHU| ≤ 10 → iso-attenuating
+  lowc_T: 20.0                # |ΔHU| ≤ 20 → low-contrast tumour
+  split: [0.7, 0.1, 0.2]      # patient-level train / validation / internal test
+  patch: [48, 96, 96]         # U-Net-family training patch
+  epochs: 120                 # U-Net-family engine defaults (the published baselines use paranet.full_epochs)
+  iters: 250
+  bs: 2
+  lr: 0.0002
+  val_every: 5
+  val_cases: 40
+  min_lesion_vox: 30          # predicted tumour component size for detection and false positives
+  fast: true                  # as trained: sets epochs 60, iters 200, pre_epochs 20, val_cases 30 and the 'fast' result folders
+
+paranet:
+  run_id: v4_signnet_20261027 # result folder of the trained checkpoints and the evaluation cache (name kept as trained)
+  # U-Net-family comparators (shared engine, three seeds)
+  seeds: [1, 2, 3]
+  extra_baselines: [attunet, segresnet, unetpp]
+  extra_seeds: [1, 2, 3]
+  full_epochs: 120
+  full_iters: 250
+  # PANORAMA anatomy legend (DIAGNijmegen/panorama_labels)
+  anat_labels: {duct: 5, cbd: 6, vein: 2, artery: 3}
+  # nnU-Net v2
+  nnunet: true
+  nnunet_id: 501              # Dataset501_PDACROI: CT → background / pancreas / tumour
+  nnunet_epochs: 100          # reference run: pancreas for the RA channel at inference
+  nnunet_save_every: 5
+  nnunet_cmp_epochs: 225      # nnU-Net v2 comparator, seeds 1–3
+  nnunet_tta: false           # no mirroring TTA for any model
+  # cohorts and automatic ROI
+  confirm_seed: 2026
+  confirm_manual_only: true
+  confirm_max_pos: null       # null = every eligible PDAC case
+  confirm_max_neg: 60
+  confirm_min_pos: 60
+  auto_roi: true              # TotalSegmentator pancreas ROI on the confirmation cohort
+  auto_roi_secondary: false
+  ts_fast: true
+  ts_min_vox: 100
+  auto_retry_crashed: true
+  auto_roi_fallback: true     # fast model → full 1.5 mm model → duodenum + portal/splenic vein
+  secondary_eval: true
+  msd_drop_overlap: true      # remove MSD cases duplicated in the PANORAMA development data
+  indep: true                 # CPTAC-PDA (PDAC) + CPTAC-CCRCC (controls)
+  # statistics
+  alpha: 0.05
+  boots: 5000
+  perms: 50000
+  # PARA-Net
+  anat_id: 502                # Dataset502_PDACANAT: 7 anatomy classes
+  ra_id: 503                  # Dataset503_PDACRA: 7 classes + RA input channel
+  resenc_planner: nnUNetPlannerResEncM
+  resenc_plans: nnUNetResEncUNetMPlans
+  mx_epochs: 225
+  mx_save_every: 10
+  mx_variant: B               # MedNeXt-B
+  mx_kernel: 3
+  mx_lr: 0.001                # AdamW, poly decay
+  mx_compile: true
+  mx_checkpoint: auto         # gradient checkpointing: auto | true | false
+  ra_clip: 5.0                # RA = clip((HU − parenchyma median) / robust SD, ±ra_clip)
+  ra_min_sd: 10.0             # SD floor (HU)
+  ra_min_vox: 200             # minimum reference voxels before the soft-tissue fallback
+  nnu_seeds: [1, 2, 3]
+  nnu_seed_models: [mxra, mxnext, nnunet]
+  train_only: null            # null = train every missing run here; a list of run keys = only those (parallel sessions)

@@ -1,0 +1,39 @@
+{
+  "_written_by": "pipeline/34_stageG_protocol.py writes the full protocol (with checkpoint hashes and cohort digests) to results/.../final/protocol_main.json; this file lists its fixed settings",
+  "proposed": "mxra",
+  "comparators": ["mxnext", "nnunet", "unet", "attunet", "segresnet", "unetpp"],
+  "hypotheses": [
+    "H1 (component): PARA-Net Dice vs MedNeXt + anatomy (ablation)",
+    "H2 (nnunet): PARA-Net Dice vs nnU-Net v2",
+    "H3 (baseline): PARA-Net Dice vs U-Net",
+    "H4 (baseline): PARA-Net Dice vs Attention U-Net",
+    "H5 (baseline): PARA-Net Dice vs SegResNet",
+    "H6 (baseline): PARA-Net Dice vs UNet++"
+  ],
+  "primary": {
+    "cohort": "confirm", "roi": "auto",
+    "endpoint": "positive-case mean tumor Dice, per-case Dice averaged over seeds; out-of-ROI tumor counted as false negative",
+    "test": "two-sided paired patient-cluster sign-flip permutation test",
+    "correction": "Holm within each comparator group (matched ablation · nnU-Net · published architectures)",
+    "superiority": "mean Δ > 0, patient-bootstrap 95% CI lower bound > 0, Holm P < alpha"
+  },
+  "secondary": "reference ROI; internal-test and MSD cohorts; sensitivity, contrast bins (descriptive)",
+  "independent": {
+    "cohort": "indep", "roi": "auto",
+    "endpoints": "tumor Dice (automatic ROI) and patient-level AUROC; same tests, superiority rule and Holm groups as the primary analysis"
+  },
+  "detection": {
+    "task": "patient-level PDAC detection in cohorts with tumor-free controls",
+    "score": "peak 3×3×3-smoothed tumor probability, averaged over seeds; failed localization scores 0",
+    "metrics": "AUROC (DeLong 95% CI), average precision, sensitivity at 90% and 95% specificity",
+    "test": "two-sided paired DeLong test",
+    "correction": "Holm within each comparator group, cohort and ROI source"
+  },
+  "alpha": 0.05,
+  "bootstraps": 5000,
+  "permutations": 50000,
+  "ra": {"code": "ra-v1", "clip": 5.0, "min_sd": 10.0, "min_vox": 200,
+         "reference_training": "annotated parenchyma",
+         "reference_inference": "nnU-Net 501 predicted pancreas (100-epoch reference run, two-pass)"},
+  "class_merge": "sum: bg+vein+artery · pancreas+duct+CBD · tumor"
+}

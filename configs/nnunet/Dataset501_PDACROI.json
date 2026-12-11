@@ -1,0 +1,9 @@
+{
+  "channel_names": {"0": "CT"},
+  "labels": {"background": 0, "pancreas": 1, "tumor": 2},
+  "numTraining": null,
+  "file_ending": ".nii.gz",
+  "name": "Dataset501_PDACROI",
+  "description": "PANORAMA reference-ROI crops at 1.5×0.8×0.8 mm (same inputs as the other models)",
+  "_written_by": "pipeline/26_stageC_nnunet.py (numTraining = training + validation cases at export)"
+}

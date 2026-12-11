@@ -1,0 +1,12 @@
+{
+  "panorama_legend": {"background": 0, "pdac": 1, "veins": 2, "arteries": 3, "pancreas_parenchyma": 4, "pancreatic_duct": 5, "common_bile_duct": 6},
+  "three_class": {"background": 0, "pancreas": 1, "tumor": 2},
+  "three_class_from_panorama": {"tumor": [1], "pancreas": [4, 5], "background": "all other labels"},
+  "seven_class": {"background": 0, "pancreas": 1, "tumor": 2, "duct": 3, "cbd": 4, "vein": 5, "artery": 6},
+  "seven_class_rules": [
+    "vein and artery are written only where the 3-class label is background",
+    "duct and CBD may overwrite pancreas, never tumour"
+  ],
+  "merge_for_evaluation": {"background": ["background", "vein", "artery"], "pancreas": ["pancreas", "duct", "cbd"], "tumor": ["tumor"]},
+  "merge_rule": "sum of class probabilities"
+}

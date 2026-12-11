@@ -1,0 +1,29 @@
+{
+  "primary": {"cohort": "confirm", "roi": "auto"},
+  "cohorts": {
+    "val": {"label": "Development validation (PANORAMA)", "roi": ["gt"], "role": "training monitoring, development validation"},
+    "test": {"label": "Internal test (PANORAMA)", "roi": ["gt"], "role": "secondary"},
+    "external": {"label": "External (MSD Task07, mixed pancreatic masses)", "roi": ["gt"], "role": "secondary",
+                 "rule": "MSD cases whose PANORAMA copy (identical image size and spacing) was in the training or validation split are excluded"},
+    "confirm": {"label": "Confirmation (unused PANORAMA patients)", "roi": ["auto", "gt"], "role": "primary",
+                "selection": {"seed": 2026, "manual_annotations_only": true, "max_controls": 60, "min_pdac": 60}},
+    "indep": {"label": "Independent (CPTAC-PDA PDAC + CPTAC-CCRCC controls)", "roi": ["auto"], "role": "independent",
+              "pdac": "CPTAC-PDA baseline CT with radiologist tumour segmentation (RTSTRUCT)",
+              "controls": "CPTAC-CCRCC baseline CT, patients without any pancreatic lesion",
+              "selection": "per patient: earliest annotated pre-dose CT series; every case with readable CT and annotation"}
+  },
+  "split": {"level": "patient", "fractions": {"train": 0.7, "val": 0.1, "test": 0.2}, "stratified_by": ["PDAC present", "low-contrast tumour"], "seed": 42},
+  "roi": {
+    "gt": "reference pancreas mask + 20 mm margin",
+    "auto": "TotalSegmentator pancreas (fast) + 20 mm margin; fallback: full 1.5 mm model, then duodenum + portal/splenic vein",
+    "failed_localisation": "score 0, Dice 0 for PDAC cases, not detected"
+  },
+  "attenuation_bins": {"iso": "|ΔHU| ≤ 10", "hyper": "ΔHU > 10", "mild hypo": "-20 ≤ ΔHU < -10", "moderate hypo": "-40 ≤ ΔHU < -20", "strong hypo": "ΔHU < -40",
+                       "low_contrast": "|ΔHU| ≤ 20", "ΔHU": "tumour mean HU − parenchyma mean HU"},
+  "sources": {
+    "PANORAMA images": "https://zenodo.org (records 13715870, 13742336, 11034011, 10999754)",
+    "PANORAMA labels": "https://github.com/DIAGNijmegen/panorama_labels",
+    "MSD Task07": "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task07_Pancreas.tar",
+    "CPTAC-PDA / CPTAC-CCRCC": "The Cancer Imaging Archive (public collections)"
+  }
+}
